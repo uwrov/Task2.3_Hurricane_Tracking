@@ -1,3 +1,16 @@
-
-- Longitude must become negative since all observations are west.
-- Wind speed is in km/h, pressure in millibars, and temperature in °C.
+For data_reader(filename):
+- Call using filename of csv as parameter.
+- Assuming format of csv is like this for now:
+    - Time: 00 (24 hours, no minutes established yet)
+    - Latitude: 33;39 (Degrees;Minutes)
+    - Longitude: 74;54 (Degrees;Minutes)
+    - Wind Speed: 131 (km/h)
+    - Pressure: 990 (mb)
+    - Sea Surface Temperature: 29.7 (C)
+- Returns a dict with the data as: 
+    - Time(int)
+    - Latitude(DD, always positive for now need to change to be reactive) (float)
+    - Longitude(DD, always negative for now need to change to be reactive) (float)
+    - WindSpeed(int)
+    - Pressure(int)
+    - SST(float)
