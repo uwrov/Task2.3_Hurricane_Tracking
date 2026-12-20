@@ -12,3 +12,5 @@ def hurricane_category(wind_speed):
     for key, category in hurricane_legend.items():
         if wind_speed >= category[0]:
             return key, category[1]
+
+    return "Tropical Depression", "#CDEECC" # Just a fall back for now
