@@ -21,6 +21,9 @@ For hurricane_category:
 
 For map_rendering:
   - Very similar to last year, except now it mainly uses csv data instead of inputs from user.
+  - Also uses Cartopy to show the plots on the real world map.
+  - Can remove the type cast, but needed it because my VSCode wouldn't recognize it as a GeoAxis
+  - There's also a lot of formatting work done to make sure that the text doesn't overlap with the line, other points, and texts.
 
 Important: Install cartopy with venv to plot on a real map, required packages are in requirements.txt
            - python -m venv .venv

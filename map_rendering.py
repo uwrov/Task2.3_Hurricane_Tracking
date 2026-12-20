@@ -4,6 +4,8 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 from typing import cast
 from cartopy.mpl.geoaxes import GeoAxes
+from adjustText import adjust_text
+import numpy as np
 
 import data_import
 import hurricane_category
@@ -36,9 +38,15 @@ ax.add_feature(cfeature.COASTLINE)
 boundaries = [min(longitudes) - 2, max(longitudes) + 2, min(latitudes) - 2, max(latitudes) + 2]
 ax.set_extent(boundaries)
 
-ax.scatter(longitudes, latitudes, c = colors, s = 100, edgecolors = "black", linewidths = 0.8, zorder = 3)
+scatter_points = ax.scatter(longitudes, latitudes, c = colors, s = 100, edgecolors = "black", linewidths = 0.8, zorder = 3)
 
 ax.plot(longitudes, latitudes, color='black', linestyle='-', linewidth = 0.8, zorder = 2)
+intp_longitudes = []
+intp_latitudes = []
+
+for i in range(len(longitudes) - 1):
+    intp_longitudes.extend(np.linspace(longitudes[i], longitudes[i + 1], 20))
+    intp_latitudes.extend(np.linspace(latitudes[i], latitudes[i + 1], 20))
 
 gl = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True, linewidth=0.5, color="gray", alpha=0.5,
              linestyle="--", x_inline=False, y_inline=False, dms=False)
@@ -48,17 +56,18 @@ gl.right_labels = False
 
 ax.set_title("Task 2.3 Hurricane Tracking")
 
+texts = []
 for i, speed in enumerate(wind_speeds):
-    ax.annotate(
-        f"{speed} km/h", 
-        (longitudes[i], latitudes[i]), 
-        textcoords="offset points",
-        xytext=(6, 6),
-        ha='left', 
-        va='bottom',
-        fontsize=9,
-        fontweight = "bold"
-    )
+    texts.append(ax.text(
+        longitudes[i],
+        latitudes[i],
+        f"{speed} km/h",
+        fontsize = 9,
+        fontweight = "bold",
+        ha = "center",
+        va = "center",
+        zorder = 4
+    ))
 
 legend_handles = []
 for key, (wind_speed, color) in hurricane_category.hurricane_legend.items():
@@ -69,4 +78,6 @@ ax.legend(handles = legend_handles, title = "Saffir-Simpson Scale", loc = "lower
           fontsize = 10, framealpha = 0.9)
 
 plt.tight_layout()
+adjust_text(texts, x = intp_longitudes, y = intp_latitudes, objects = scatter_points, ax = ax, ensure_inside_axes = True,
+            expand = (1.2, 1.4), force_static = (0.3, 0.5))
 plt.show()
