@@ -1,10 +1,14 @@
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+from typing import cast
+from cartopy.mpl.geoaxes import GeoAxes
 
 import data_import
 import hurricane_category
 
-filename = input("Enter Filename (csv)")
+filename = input("Enter Filename (csv): ")
 
 hurricane_data = data_import.read_data(filename)
 
@@ -22,16 +26,25 @@ for wind_speed in wind_speeds:
     # categories.append(category_name)
     colors.append(color)
 
-fig, ax = plt.subplots(figsize = (10,8))
+fig, ax = plt.subplots(figsize = (10,8), subplot_kw={"projection": ccrs.PlateCarree()})
+ax = cast(GeoAxes, ax)
+
+ax.add_feature(cfeature.LAND)
+ax.add_feature(cfeature.OCEAN)
+ax.add_feature(cfeature.COASTLINE)
+
+boundaries = [min(longitudes) - 2, max(longitudes) + 2, min(latitudes) - 2, max(latitudes) + 2]
+ax.set_extent(boundaries)
+
 ax.scatter(longitudes, latitudes, c = colors, s = 100, edgecolors = "black", linewidths = 0.8, zorder = 3)
 
 ax.plot(longitudes, latitudes, color='black', linestyle='-', linewidth = 0.8, zorder = 2)
 
-ax.set_xlabel("Longitude")
-ax.set_ylabel("Latitude")
+gl = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True, linewidth=0.5, color="gray", alpha=0.5,
+             linestyle="--", x_inline=False, y_inline=False, dms=False)
 
-ax.grid(True, which='both', color='gray', linestyle='--', linewidth=0.5, alpha=0.7)
-ax.tick_params(top=True, right=True, labelbottom=True, labelleft=True)
+gl.top_labels = False
+gl.right_labels = False
 
 ax.set_title("Task 2.3 Hurricane Tracking")
 
@@ -54,5 +67,6 @@ for key, (wind_speed, color) in hurricane_category.hurricane_legend.items():
 
 ax.legend(handles = legend_handles, title = "Saffir-Simpson Scale", loc = "lower right",
           fontsize = 10, framealpha = 0.9)
+
 plt.tight_layout()
 plt.show()
