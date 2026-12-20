@@ -14,3 +14,7 @@ For data_reader(filename):
     - WindSpeed(int)
     - Pressure(int)
     - SST(float)
+
+For hurricane_category:
+  - Given a wind speed, returns back its category and color classification.
+  - Dictionary made according to the classifiers given in the manual.
