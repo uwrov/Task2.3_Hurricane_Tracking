@@ -9,8 +9,8 @@ For data_reader(filename):
     - Sea Surface Temperature: 29.7 (C)
 - Returns a dict with the data as: 
     - Time(int)
-    - Latitude(DD, always positive for now need to change to be reactive) (float)
-    - Longitude(DD, always negative for now need to change to be reactive) (float)
+    - Latitude(DD, positive if north, negative if south) (float)
+    - Longitude(DD, positive if east, negative if west) (float)
     - WindSpeed(int)
     - Pressure(int)
     - SST(float)
