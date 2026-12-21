@@ -28,14 +28,17 @@ for wind_speed in wind_speeds:
     # categories.append(category_name)
     colors.append(color)
 
-fig, ax = plt.subplots(figsize = (10,8), subplot_kw={"projection": ccrs.PlateCarree()})
+fig, ax = plt.subplots(figsize=(12, 8), layout="compressed", subplot_kw={"projection": ccrs.PlateCarree()})
 ax = cast(GeoAxes, ax)
 
 ax.add_feature(cfeature.LAND)
 ax.add_feature(cfeature.OCEAN)
 ax.add_feature(cfeature.COASTLINE)
 
-boundaries = [min(longitudes) - 2, max(longitudes) + 2, min(latitudes) - 2, max(latitudes) + 2]
+lon_span = max(longitudes) - min(longitudes)
+lat_span = max(latitudes) - min(latitudes)
+padding = max(max(lon_span, lat_span) * 0.5, 0.05)
+boundaries = [min(longitudes) - padding, max(longitudes) + padding, min(latitudes) - padding, max(latitudes) + padding]
 ax.set_extent(boundaries)
 
 scatter_points = ax.scatter(longitudes, latitudes, c = colors, s = 100, edgecolors = "black", linewidths = 0.8, zorder = 3)
@@ -74,10 +77,16 @@ for key, (wind_speed, color) in hurricane_category.hurricane_legend.items():
     legend_handles.append(Line2D([], [], marker = "o", markerfacecolor = color, markeredgecolor= "black",
                                  markersize = 10, linestyle = "None", label = key))
 
-ax.legend(handles = legend_handles, title = "Saffir-Simpson Scale", loc = "lower right",
-          fontsize = 10, framealpha = 0.9)
+ax.legend(
+    handles=legend_handles,
+    title="Saffir-Simpson Scale",
+    loc="center left",
+    bbox_to_anchor=(1.05, 0.5),
+    borderaxespad=0,
+    fontsize=10,
+    framealpha=1.0,
+)
 
-plt.tight_layout()
 adjust_text(texts, x = intp_longitudes, y = intp_latitudes, objects = scatter_points, ax = ax, ensure_inside_axes = True,
             expand = (1.2, 1.4), force_static = (0.3, 0.5))
 plt.show()
