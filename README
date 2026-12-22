@@ -25,7 +25,16 @@ For map_rendering:
   - Can remove the type cast, but needed it because my VSCode wouldn't recognize it as a GeoAxis
   - There's also a lot of formatting work done to make sure that the text doesn't overlap with the line, other points, and texts.
 
+For eye_locator:
+  - The user will need to select three points on the map. The first is Reference A, you should place this on the
+    closest top-left lat-lon intersection. Next is Reference B, which should go on the closest bottom-right intersection.
+    The third is the eye itself. Click as accurately on the eye as you can.
+  - After giving the program the 3 points, it will calculate the approximate eye location with the formula:
+    Latitude_Eye = Latitude_A + [(eye_y - a_y)/(b_y - a_y)] * (Latitude_B - Latitude_A)
+    Longitude_Eye = Longitude_A + [(eye_x - a_x)/(b_x - a_x)] * (Longitude_B - Longitude_A)
+
 Important: Install cartopy with venv to plot on a real map, required packages are in requirements.txt
            - python -m venv .venv
            - .\.venv\Scripts\Activate.ps1 (for windows PS idk abt the other ones)
            - python -m pip install -r requirements.txt
+
