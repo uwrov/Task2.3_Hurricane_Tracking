@@ -14,3 +14,13 @@ def calculate_weighted_displacements(lat_diff, lon_diff, decay_factor):
     avg_lon_weighted = np.average(lon_diff, weights=weights)
 
     return avg_lat_weighted, avg_lon_weighted
+
+# num_predictions has a default value of 4 because that is what MATE requires.
+# For testing and code quality purposes I'm making this a changable parameter.
+def predict_positions(last_lat, last_lon, weighted_lat_diff, weighted_lon_diff, num_predictions = 4):
+    intervals = np.arange(1, num_predictions + 1)
+    predicted_lats = last_lat + weighted_lat_diff * intervals
+    predicted_lons = last_lon + weighted_lon_diff * intervals
+
+    return predicted_lats, predicted_lons
+
