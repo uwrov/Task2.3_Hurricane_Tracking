@@ -9,6 +9,7 @@ import numpy as np
 
 import data_import
 import hurricane_category
+import hurricane_predictor
 
 filename = input("Enter Filename (csv): ")
 
@@ -18,6 +19,18 @@ latitudes = [hurricane["latitude"] for hurricane in hurricane_data]
 longitudes = [hurricane["longitude"] for hurricane in hurricane_data]
 wind_speeds = [hurricane["wind_speed"] for hurricane in hurricane_data]
 colors = []
+num_predictions = 4 # Can change num_predictions to other values for testing but, MATE requires 4.
+
+lat_diff, lon_diff = hurricane_predictor.calculate_displacements(latitudes, longitudes)
+avg_lat_weighted, avg_lon_weighted = hurricane_predictor.calculate_weighted_displacements(lat_diff,
+                                                                                          lon_diff,
+                                                                                          decay_factor=0.5) # Change decay factor to tune model
+predicted_lats, predicted_lons = hurricane_predictor.predict_positions(latitudes[-1], longitudes[-1],
+                                                                       avg_lat_weighted, avg_lon_weighted,
+                                                                       num_predictions)
+
+all_latitudes = np.concatenate((latitudes, predicted_lats))
+all_longitudes = np.concatenate((longitudes, predicted_lons))
 
 # lists not really being used rn
 # times = [hurricane["time"] for hurricane in hurricane_data]
@@ -35,21 +48,27 @@ ax.add_feature(cfeature.LAND)
 ax.add_feature(cfeature.OCEAN)
 ax.add_feature(cfeature.COASTLINE)
 
-lon_span = max(longitudes) - min(longitudes)
-lat_span = max(latitudes) - min(latitudes)
+lon_span = max(all_longitudes) - min(all_longitudes)
+lat_span = max(all_latitudes) - min(all_latitudes)
 padding = max(max(lon_span, lat_span) * 0.5, 0.05)
-boundaries = [min(longitudes) - padding, max(longitudes) + padding, min(latitudes) - padding, max(latitudes) + padding]
+boundaries = [min(all_longitudes) - padding, max(all_longitudes) + padding, min(all_latitudes) - padding, max(all_latitudes) + padding]
 ax.set_extent(boundaries)
 
 scatter_points = ax.scatter(longitudes, latitudes, c = colors, s = 100, edgecolors = "black", linewidths = 0.8, zorder = 3)
+predicted_scatter_points = ax.scatter(predicted_lons, predicted_lats, facecolors = "none", s = 100, edgecolors = "crimson", linewidths = 2, zorder = 3)
+
+predicted_lats_connector = all_latitudes[-num_predictions - 1:]
+predicted_lons_connector = all_longitudes[-num_predictions - 1:]
 
 ax.plot(longitudes, latitudes, color='black', linestyle='-', linewidth = 0.8, zorder = 2)
+ax.plot(predicted_lons_connector, predicted_lats_connector, color='crimson', linestyle='--', linewidth = 1.5, zorder = 2)
+
 intp_longitudes = []
 intp_latitudes = []
 
-for i in range(len(longitudes) - 1):
-    intp_longitudes.extend(np.linspace(longitudes[i], longitudes[i + 1], 20))
-    intp_latitudes.extend(np.linspace(latitudes[i], latitudes[i + 1], 20))
+for i in range(len(all_latitudes) - 1):
+    intp_longitudes.extend(np.linspace(all_longitudes[i], all_longitudes[i + 1], 20))
+    intp_latitudes.extend(np.linspace(all_latitudes[i], all_latitudes[i + 1], 20))
 
 gl = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True, linewidth=0.5, color="gray", alpha=0.5,
              linestyle="--", x_inline=False, y_inline=False, dms=False)
