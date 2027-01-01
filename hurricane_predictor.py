@@ -24,3 +24,27 @@ def predict_positions(last_lat, last_lon, weighted_lat_diff, weighted_lon_diff, 
 
     return predicted_lats, predicted_lons
 
+def calculate_properties_diff(wind_speed, atm_pressure, sstemp):
+    wind_speed_diff = np.diff(wind_speed)
+    atm_pressure_diff = np.diff(atm_pressure)
+    sstemp_diff = np.diff(sstemp)
+
+    return wind_speed_diff, atm_pressure_diff, sstemp_diff
+
+# Can refactor this method with the weighted properties method above to create a general method later
+def calculate_weighted_properties(wind_speed_diff, atm_pressure_diff, sstemp_diff, decay_factor):
+    exponents = np.arange(len(wind_speed_diff) - 1, -1, -1)
+    weights = decay_factor ** exponents
+
+    avg_wind_speed_weighted = np.average(wind_speed_diff, weights=weights)
+    avg_atm_pressure_weighted = np.average(atm_pressure_diff, weights=weights)
+    avg_sstemp_weighted = np.average(sstemp_diff, weights=weights)
+
+    return avg_wind_speed_weighted, avg_atm_pressure_weighted, avg_sstemp_weighted
+
+def predict_properties(last_value, weighted_diff, damping_factor, num_predictions):
+    intervals = np.arange(num_predictions)
+    damping_factors = np.cumsum(np.power(damping_factor, intervals))
+    predicted_property = last_value + weighted_diff * damping_factors
+
+    return predicted_property
