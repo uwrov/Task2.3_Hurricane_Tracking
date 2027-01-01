@@ -96,14 +96,20 @@ for key, (wind_speed, color) in hurricane_category.hurricane_legend.items():
     legend_handles.append(Line2D([], [], marker = "o", markerfacecolor = color, markeredgecolor= "black",
                                  markersize = 10, linestyle = "None", label = key))
 
+legend_handles.append(Line2D([], [], linestyle = "-", label = "Observed Track", linewidth=1.5, color="black"))
+legend_handles.append(Line2D([], [], marker = "o", markerfacecolor = "none", markeredgecolor= "crimson",
+                                 markersize = 10, linestyle = "--", label = "Predicted Track", linewidth=1.5,
+                                 markeredgewidth=2, color = "crimson"))
+
 ax.legend(
     handles=legend_handles,
-    title="Saffir-Simpson Scale",
+    title="Saffir-Simpson Scale & Hurricane Track",
     loc="center left",
     bbox_to_anchor=(1.05, 0.5),
     borderaxespad=0,
     fontsize=10,
     framealpha=1.0,
+    handlelength=3
 )
 
 adjust_text(texts, x = intp_longitudes, y = intp_latitudes, objects = scatter_points, ax = ax, ensure_inside_axes = True,
