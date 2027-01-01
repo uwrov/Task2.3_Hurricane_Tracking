@@ -18,7 +18,10 @@ hurricane_data = data_import.read_data(filename)
 latitudes = [hurricane["latitude"] for hurricane in hurricane_data]
 longitudes = [hurricane["longitude"] for hurricane in hurricane_data]
 wind_speeds = [hurricane["wind_speed"] for hurricane in hurricane_data]
+pressures = [hurricane["pressure"] for hurricane in hurricane_data]
+sstemps = [hurricane["sea_surface_temperature"] for hurricane in hurricane_data]
 colors = []
+predicted_colors = []
 num_predictions = 4 # Can change num_predictions to other values for testing but, MATE requires 4.
 
 lat_diff, lon_diff = hurricane_predictor.calculate_displacements(latitudes, longitudes)
@@ -28,6 +31,14 @@ avg_lat_weighted, avg_lon_weighted = hurricane_predictor.calculate_weighted_disp
 predicted_lats, predicted_lons = hurricane_predictor.predict_positions(latitudes[-1], longitudes[-1],
                                                                        avg_lat_weighted, avg_lon_weighted,
                                                                        num_predictions)
+
+wind_speed_diff, atm_pressure_diff, sstemp_diff = hurricane_predictor.calculate_properties_diff(wind_speeds, pressures, sstemps)
+avg_wind_speed_weighted, avg_atm_pressure_weighted, avg_sstemp_weighted = hurricane_predictor.calculate_weighted_properties(
+        wind_speed_diff, atm_pressure_diff, sstemp_diff, decay_factor=0.5) # Decay factor testing with 0.5, can fine tune later
+
+predicted_wind_speeds = hurricane_predictor.predict_properties(wind_speeds[-1], avg_wind_speed_weighted, num_predictions=num_predictions, damping_factor=0.8) # Testing with 0.8 rn, can fine tune later.
+predicted_pressures = hurricane_predictor.predict_properties(pressures[-1], avg_atm_pressure_weighted, num_predictions=num_predictions, damping_factor=0.8) # Testing with 0.8 rn, can fine tune later.
+predicted_sstemps = hurricane_predictor.predict_properties(sstemps[-1], avg_sstemp_weighted, num_predictions=num_predictions, damping_factor=0.8) # Testing with 0.8 rn, can fine tune later.
 
 all_latitudes = np.concatenate((latitudes, predicted_lats))
 all_longitudes = np.concatenate((longitudes, predicted_lons))
@@ -40,6 +51,10 @@ for wind_speed in wind_speeds:
     category_name, color = hurricane_category.hurricane_category(wind_speed)
     # categories.append(category_name)
     colors.append(color)
+
+for wind_speed in predicted_wind_speeds:
+    category_name, color = hurricane_category.hurricane_category(wind_speed)
+    predicted_colors.append(color)
 
 fig, ax = plt.subplots(figsize=(12, 8), layout="compressed", subplot_kw={"projection": ccrs.PlateCarree()})
 ax = cast(GeoAxes, ax)
@@ -55,7 +70,7 @@ boundaries = [min(all_longitudes) - padding, max(all_longitudes) + padding, min(
 ax.set_extent(boundaries)
 
 scatter_points = ax.scatter(longitudes, latitudes, c = colors, s = 100, edgecolors = "black", linewidths = 0.8, zorder = 3)
-predicted_scatter_points = ax.scatter(predicted_lons, predicted_lats, facecolors = "none", s = 100, edgecolors = "crimson", linewidths = 2, zorder = 3)
+predicted_scatter_points = ax.scatter(predicted_lons, predicted_lats, facecolors = "none", s = 100, edgecolors = predicted_colors, linewidths = 2, zorder = 3)
 
 predicted_lats_connector = all_latitudes[-num_predictions - 1:]
 predicted_lons_connector = all_longitudes[-num_predictions - 1:]
@@ -91,13 +106,25 @@ for i, speed in enumerate(wind_speeds):
         zorder = 4
     ))
 
+for i, speed in enumerate(predicted_wind_speeds):
+    texts.append(ax.text(
+        predicted_lons[i],
+        predicted_lats[i],
+        f"{speed:.0f} km/h",
+        fontsize = 9,
+        fontweight = "bold",
+        ha = "center",
+        va = "center",
+        zorder = 4
+    ))
+
 legend_handles = []
 for key, (wind_speed, color) in hurricane_category.hurricane_legend.items():
     legend_handles.append(Line2D([], [], marker = "o", markerfacecolor = color, markeredgecolor= "black",
                                  markersize = 10, linestyle = "None", label = key))
 
 legend_handles.append(Line2D([], [], linestyle = "-", label = "Observed Track", linewidth=1.5, color="black"))
-legend_handles.append(Line2D([], [], marker = "o", markerfacecolor = "none", markeredgecolor= "crimson",
+legend_handles.append(Line2D([], [], marker = "o", markerfacecolor = "none", markeredgecolor= "black",
                                  markersize = 10, linestyle = "--", label = "Predicted Track", linewidth=1.5,
                                  markeredgewidth=2, color = "crimson"))
 

@@ -48,3 +48,4 @@ def predict_properties(last_value, weighted_diff, damping_factor, num_prediction
     predicted_property = last_value + weighted_diff * damping_factors
 
     return predicted_property
+
