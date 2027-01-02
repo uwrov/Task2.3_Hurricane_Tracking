@@ -20,6 +20,8 @@ longitudes = [hurricane["longitude"] for hurricane in hurricane_data]
 wind_speeds = [hurricane["wind_speed"] for hurricane in hurricane_data]
 pressures = [hurricane["pressure"] for hurricane in hurricane_data]
 sstemps = [hurricane["sea_surface_temperature"] for hurricane in hurricane_data]
+times = [hurricane["time"] for hurricane in hurricane_data]
+observation_interval = (times[1] - times[0]) % 24
 colors = []
 predicted_colors = []
 num_predictions = 4 # Can change num_predictions to other values for testing but, MATE requires 4.
@@ -40,11 +42,22 @@ predicted_wind_speeds = hurricane_predictor.predict_properties(wind_speeds[-1], 
 predicted_pressures = hurricane_predictor.predict_properties(pressures[-1], avg_atm_pressure_weighted, num_predictions=num_predictions, damping_factor=0.8) # Testing with 0.8 rn, can fine tune later.
 predicted_sstemps = hurricane_predictor.predict_properties(sstemps[-1], avg_sstemp_weighted, num_predictions=num_predictions, damping_factor=0.8) # Testing with 0.8 rn, can fine tune later.
 
+column_labels = ["Time", "Wind(km/h)", "Pressure(mb)", "SST(°C)"]
+table_data = []
+
 all_latitudes = np.concatenate((latitudes, predicted_lats))
 all_longitudes = np.concatenate((longitudes, predicted_lons))
 
+for i in range(num_predictions):
+    forecast_time = (i + 1) * observation_interval
+
+    table_data.append([
+        f"+{forecast_time} hr",
+        f"{predicted_wind_speeds[i]:.0f}",
+        f"{predicted_pressures[i]:.0f}",
+        f"{predicted_sstemps[i]:.1f}"])
+
 # lists not really being used rn
-# times = [hurricane["time"] for hurricane in hurricane_data]
 # categories = [] 
 
 for wind_speed in wind_speeds:
@@ -138,6 +151,8 @@ ax.legend(
     framealpha=1.0,
     handlelength=3
 )
+
+table = ax.table(cellText=table_data, colLabels=column_labels, cellLoc="center", colLoc="center", bbox=[1.05, 0.12, 0.37, 0.18], edges='closed')
 
 adjust_text(texts, x = intp_longitudes, y = intp_latitudes, objects = scatter_points, ax = ax, ensure_inside_axes = True,
             expand = (1.2, 1.4), force_static = (0.3, 0.5))
